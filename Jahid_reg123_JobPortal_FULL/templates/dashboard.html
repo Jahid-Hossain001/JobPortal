@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Page Title -->
+<div class="mb-10">
+  <h1 class="text-4xl font-extrabold text-gray-900">Dashboard</h1>
+  <p class="text-gray-600 mt-1">Overview of your activity</p>
+</div>
+
+{% if user.is_authenticated %}
+
+  <!-- ================= JOB SEEKER ================= -->
+  {% if user.user_type == 'JOBSEEKER' %}
+
+  <!-- Welcome Card -->
+  <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-8 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center mb-10">
+    <div>
+      <h2 class="text-2xl font-bold mb-2">
+        Welcome, {{ user.first_name|default:user.username }}
+      </h2>
+      <p class="text-blue-100">
+        Skills:
+        <span class="font-semibold">
+          {{ user.jobseekerprofile.skills|default:"Not set" }}
+        </span>
+      </p>
+    </div>
+    <a href="/accounts/profile/"
+       class="mt-4 md:mt-0 bg-white text-blue-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-100 transition">
+      Update Profile
+    </a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+    <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+      <p class="text-sm text-gray-500 mb-1">Total Applications</p>
+      <p class="text-4xl font-bold text-blue-600">{{ applications|length }}</p>
+      <p class="text-gray-400 text-sm mt-2">Jobs you applied for</p>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+      <p class="text-sm text-gray-500 mb-1">Your Skills</p>
+      <p class="text-lg font-bold text-purple-600 truncate">
+        {{ user.jobseekerprofile.skills|default:"—" }}
+      </p>
+      <p class="text-gray-400 text-sm mt-2">Expertise overview</p>
+    </div>
+  </div>
+
+  <!-- Applied Jobs -->
+  {% if applications %}
+  <div class="mb-12">
+    <h3 class="text-2xl font-bold mb-6">My Applications</h3>
+
+    <div class="overflow-x-auto bg-white rounded-2xl shadow">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b">
+          <tr>
+            <th class="px-6 py-4 text-left font-semibold">Job</th>
+            <th class="px-6 py-4 text-left font-semibold">Company</th>
+            <th class="px-6 py-4 text-left font-semibold">Openings</th>
+            <th class="px-6 py-4 text-left font-semibold">Applied On</th>
+            <th class="px-6 py-4 text-center font-semibold">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for application in applications %}
+          <tr class="border-b hover:bg-gray-50 transition">
+            <td class="px-6 py-4 font-medium">
+              {{ application.job.title }}
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                {% if application.job.company_logo %}
+                <img src="{{ application.job.company_logo.url }}" class="h-8 w-8 rounded-full object-cover">
+                {% endif %}
+                {{ application.job.recruiter.recruiterprofile.company_name|default:"Company" }}
+              </div>
+            </td>
+            <td class="px-6 py-4">{{ application.job.openings }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">
+              {{ application.applied_on|date:"M d, Y" }}
+            </td>
+            <td class="px-6 py-4 text-center">
+              <a href="{% url 'job_detail' application.job.id %}"
+                 class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                View Job →
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ================= RECRUITER ================= -->
+  {% elif user.user_type == 'RECRUITER' %}
+
+  <!-- Recruiter Header -->
+  <div class="bg-gradient-to-r from-green-600 to-emerald-600 text-white p-8 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center mb-10">
+    <div>
+      <h2 class="text-2xl font-bold mb-1">
+        {{ user.recruiterprofile.company_name|default:"Your Company" }}
+      </h2>
+      <p class="text-green-100">Manage your job postings</p>
+    </div>
+    <a href="{% url 'job_create' %}"
+       class="mt-4 md:mt-0 bg-white text-green-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-100 transition">
+      + Post New Job
+    </a>
+  </div>
+
+  {% if your_jobs %}
+  <div class="overflow-x-auto bg-white rounded-2xl shadow mb-12">
+    <table class="w-full">
+      <thead class="bg-gray-50 border-b">
+        <tr>
+          <th class="px-6 py-4 text-left font-semibold">Job</th>
+          <th class="px-6 py-4 text-left font-semibold">Openings</th>
+          <th class="px-6 py-4 text-left font-semibold">Skills</th>
+          <th class="px-6 py-4 text-center font-semibold">Applications</th>
+          <th class="px-6 py-4 text-center font-semibold">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in your_jobs %}
+        <tr class="border-b hover:bg-gray-50 transition">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              {% if job.company_logo %}
+              <img src="{{ job.company_logo.url }}" class="h-8 w-8 rounded-full object-cover">
+              {% endif %}
+              <span class="font-medium">{{ job.title }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4">{{ job.openings }}</td>
+          <td class="px-6 py-4 text-sm">{{ job.skills|truncatechars:30 }}</td>
+          <td class="px-6 py-4 text-center font-bold text-blue-600">
+            {{ job.jobapplication_set.count }}
+          </td>
+          <td class="px-6 py-4 text-center">
+            <div class="flex gap-4 justify-center text-sm font-medium">
+              <a href="{% url 'job_edit' job.id %}" class="text-blue-600 hover:underline">Edit</a>
+              <a href="{% url 'job_delete' job.id %}" class="text-red-600 hover:underline">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="bg-gray-50 border border-gray-200 p-10 rounded-2xl text-center">
+    <p class="text-gray-600 mb-4">You haven’t posted any jobs yet.</p>
+    <a href="{% url 'job_create' %}"
+       class="inline-block bg-green-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-green-700">
+      Create Your First Job →
+    </a>
+  </div>
+  {% endif %}
+
+  {% endif %}
+
+{% else %}
+
+<!-- Guest View -->
+<div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-12 rounded-2xl text-center">
+  <h2 class="text-3xl font-bold mb-3">Welcome to JobPortal</h2>
+  <p class="text-blue-100 mb-6">
+    Login to apply for jobs or post opportunities
+  </p>
+  <div class="flex justify-center gap-4">
+    <a href="{% url 'login' %}"
+       class="bg-white text-blue-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-100">
+      Login
+    </a>
+    <a href="{% url 'register' %}"
+       class="bg-green-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-600">
+      Register
+    </a>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center px-4
+            bg-gradient-to-br from-green-100 via-blue-100 to-purple-100">
+
+  <div class="relative bg-white/90 backdrop-blur rounded-3xl shadow-2xl
+              border border-white/60 max-w-md w-full p-8">
+
+    <!-- Decorative Glow -->
+    <div class="absolute -top-10 -right-10 w-32 h-32 bg-green-300 rounded-full blur-3xl opacity-30"></div>
+    <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-300 rounded-full blur-3xl opacity-30"></div>
+
+    <!-- Header -->
+    <div class="text-center mb-8 relative">
+      <h1 class="text-3xl font-extrabold text-gray-800 mb-2">
+        Create Your Account
+      </h1>
+      <p class="text-gray-600">
+        Join us and start your journey today 🚀
+      </p>
+    </div>
+
+    <!-- Form -->
+    <form method="post" class="space-y-5 relative">
+      {% csrf_token %}
+
+      <!-- Username -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Username <span class="text-red-500">*</span>
+        </label>
+        <input
+          name="username"
+          required
+          placeholder="Choose a username"
+          class="w-full rounded-xl border-gray-300 p-3
+                 focus:border-green-500 focus:ring-green-500
+                 bg-white/80"
+        />
+      </div>
+
+      <!-- Display Name -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Display Name
+        </label>
+        <input
+          name="display_name"
+          placeholder="Your full name"
+          class="w-full rounded-xl border-gray-300 p-3
+                 focus:border-green-500 focus:ring-green-500
+                 bg-white/80"
+        />
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Email <span class="text-red-500">*</span>
+        </label>
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder="you@example.com"
+          class="w-full rounded-xl border-gray-300 p-3
+                 focus:border-green-500 focus:ring-green-500
+                 bg-white/80"
+        />
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Password <span class="text-red-500">*</span>
+        </label>
+        <input
+          name="password"
+          type="password"
+          required
+          placeholder="Create a strong password"
+          class="w-full rounded-xl border-gray-300 p-3
+                 focus:border-green-500 focus:ring-green-500
+                 bg-white/80"
+        />
+      </div>
+
+      <!-- Confirm Password -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Confirm Password <span class="text-red-500">*</span>
+        </label>
+        <input
+          name="password2"
+          type="password"
+          required
+          placeholder="Re-enter your password"
+          class="w-full rounded-xl border-gray-300 p-3
+                 focus:border-green-500 focus:ring-green-500
+                 bg-white/80"
+        />
+      </div>
+
+      <!-- Role -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Role <span class="text-red-500">*</span>
+        </label>
+        <select
+          name="user_type"
+          required
+          class="w-full rounded-xl border-gray-300 p-3
+                 focus:border-green-500 focus:ring-green-500
+                 bg-white/80"
+        >
+          <option value="">Select your role</option>
+          <option value="RECRUITER">Recruiter</option>
+          <option value="JOBSEEKER">Job Seeker</option>
+        </select>
+      </div>
+
+      <!-- Submit -->
+      <button
+        type="submit"
+        class="w-full py-3 rounded-xl font-semibold text-white
+               bg-gradient-to-r from-green-500 via-emerald-500 to-blue-500
+               hover:from-green-600 hover:to-blue-600
+               shadow-lg hover:shadow-xl transition"
+      >
+        Create Account
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <p class="text-center text-gray-600 mt-6 relative">
+      Already have an account?
+      <a href="{% url 'login' %}" class="text-blue-600 font-semibold hover:underline">
+        Login here
+      </a>
+    </p>
+
+  </div>
+</div>
+
+{% endblock %}

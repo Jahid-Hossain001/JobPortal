@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+  <div>
+    <h1 class="text-4xl font-extrabold text-gray-900">Available Jobs</h1>
+    <p class="text-gray-600 mt-1">Browse and apply for the latest opportunities</p>
+  </div>
+
+  {% if user.is_authenticated and user.user_type == 'RECRUITER' %}
+    <a href="{% url 'job_create' %}"
+       class="bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition">
+      + Post a Job
+    </a>
+  {% endif %}
+</div>
+
+<!-- Search & Filter -->
+<div class="bg-white p-6 rounded-2xl shadow mb-8">
+  <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center">
+
+    <!-- Search -->
+    <form method="get" class="flex gap-2 flex-1">
+      <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search by title, skill, or keyword"
+        class="flex-1 border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"
+      />
+
+      {% if view_type == 'matched' %}
+        <input type="hidden" name="view" value="matched">
+      {% endif %}
+
+      <button
+        type="submit"
+        class="bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition">
+        Search
+      </button>
+    </form>
+
+    <!-- Skill Match Toggle -->
+    {% if show_skill_match %}
+      <a href="?view=matched{% if query %}&q={{ query }}{% endif %}"
+         class="px-6 py-3 rounded-xl font-semibold text-center transition
+         {% if view_type == 'matched' %}
+           bg-green-600 text-white
+         {% else %}
+           bg-gray-200 text-gray-700 hover:bg-green-100
+         {% endif %}">
+        🎯 Skill Match
+      </a>
+    {% endif %}
+  </div>
+
+  <p class="text-sm text-gray-500 mt-4 font-medium">
+    {% if view_type == 'matched' %}
+      Showing jobs matched with your skills
+    {% else %}
+      Showing all available jobs
+    {% endif %}
+  </p>
+</div>
+
+<!-- Jobs Grid -->
+<div class="grid md:grid-cols-2 gap-6">
+  {% for job in jobs %}
+  <div class="bg-white p-6 rounded-2xl shadow hover:shadow-xl transition border border-gray-200">
+
+    <div class="flex justify-between items-start mb-3">
+      <h2 class="text-xl font-bold text-blue-700">
+        {{ job.title }}
+      </h2>
+
+      {% if job.company_logo %}
+        <img src="{{ job.company_logo.url }}"
+             class="h-12 w-12 rounded-full object-cover">
+      {% endif %}
+    </div>
+
+    <p class="text-sm text-gray-500 font-medium mb-3">
+      {{ job.recruiter.recruiterprofile.company_name|default:"Company" }}
+    </p>
+
+    <div class="flex flex-wrap gap-2 mb-4 text-sm">
+      <span class="bg-gray-100 px-3 py-1 rounded-full">
+        Openings: {{ job.openings }}
+      </span>
+      <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
+        {{ job.skills }}
+      </span>
+    </div>
+
+    <p class="text-gray-700 mb-5">
+      {{ job.description|truncatechars:150 }}
+    </p>
+
+    <a href="{% url 'job_detail' job.id %}"
+       class="inline-block w-full text-center bg-blue-600 text-white py-2 rounded-xl font-semibold hover:bg-blue-700 transition">
+      View Details →
+    </a>
+  </div>
+  {% empty %}
+    <div class="col-span-2 bg-white p-10 rounded-2xl shadow text-center">
+      <p class="text-gray-600 text-lg">
+        No jobs found matching your criteria.
+      </p>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
